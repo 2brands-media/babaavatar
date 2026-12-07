@@ -6,9 +6,13 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+# Auf main bricht ein neuer Push den laufenden Lauf NIE ab (Baba 07.12.2026: „keine abgebrochenen“):
+# sonst geht bei Pushes im Abstand unter einer Laufzeit nie etwas live. GitHub hält je Gruppe ohnehin
+# nur EINEN wartenden Lauf, Zwischenstände werden also übersprungen. Auf anderen Refs (PR, Feature-Zweig)
+# bricht der neuere Lauf den veralteten weiter ab.
 concurrency:
   group: desktop-ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 jobs:
   verify:
     runs-on: ubuntu-latest
